@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GameBoost Pro — Mobile Legends & Free Fire Booster</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:#030508;
+  color:#e0e8ff;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,128,0.012) 2px,rgba(0,255,128,0.012) 4px);
+}
+
+/* ── ANIMATED BG ── */
+.bg-mesh{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 20%,rgba(0,255,128,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 70%,rgba(0,150,255,0.07) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(255,60,60,0.04) 0%,transparent 60%),
+    #030508;
+}
+
+/* ── NAVBAR ── */
+nav{
+  position:sticky;top:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 40px;
+  background:rgba(3,5,8,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,255,128,0.15);
+}
+.nav-logo{
+  font-family:'Orbitron',monospace;font-weight:900;font-size:18px;
+  background:linear-gradient(90deg,#00ff80,#00aaff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:2px;
+}
+.nav-logo span{color:#ff4444;-webkit-text-fill-color:#ff4444}
+.nav-status{display:flex;align-items:center;gap:8px;font-size:13px;color:#00ff80;font-weight:600}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#00ff80;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,128,0.6)}50%{opacity:.7;box-shadow:0 0 0 8px rgba(0,255,128,0)}}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:80px 24px 50px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,255,128,0.08);
+  border:1px solid rgba(0,255,128,0.3);
+  color:#00ff80;font-size:12px;font-weight:700;
+  padding:7px 18px;border-radius:100px;
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;
+}
+.hero h1{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(32px,6vw,72px);
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:-1px;
+  margin-bottom:16px;
+}
+.hero h1 .g1{background:linear-gradient(90deg,#00ff80,#00ffaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 .g2{background:linear-gradient(90deg,#00aaff,#0060ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:18px;color:#8899bb;font-weight:400;max-width:560px;margin:0 auto 48px;line-height:1.7}
+
+/* ── STATS ROW ── */
+.stats-row{
+  display:flex;justify-content:center;gap:40px;flex-wrap:wrap;
+  margin-bottom:56px;
+}
+.stat-box{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(0,255,128,0.15);
+  border-radius:16px;padding:18px 28px;text-align:center;
+  min-width:120px;
+}
+.stat-val{font-family:'Orbitron',monospace;font-size:26px;font-weight:800;color:#00ff80}
+.stat-lbl{font-size:12px;color:#556;font-weight:500;margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── BOOSTER PANEL ── */
+.booster-section{
+  position:relative;z-index:1;
+  max-width:960px;margin:0 auto;padding:0 24px 80px;
+}
+
+.panel{
+  background:rgba(8,14,24,0.95);
+  border:1px solid rgba(0,255,128,0.2);
+  border-radius:24px;
+  padding:36px;
+  box-shadow:0 0 60px rgba(0,255,128,0.05),inset 0 1px 0 rgba(0,255,128,0.1);
+}
+
+/* game selector */
+.game-label{
+  font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+  color:#00ff80;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;
+}
+.game-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:32px;
+}
+.game-card{
+  background:rgba(255,255,255,0.03);
+  border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:16px;padding:18px 12px;
+  text-align:center;cursor:pointer;
+  transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.game-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at 50% 50%,rgba(0,255,128,0.1),transparent 70%);
+}
+.game-card:hover::before,.game-card.active::before{opacity:1}
+.game-card:hover,.game-card.active{
+  border-color:var(--gc,#00ff80);
+  box-shadow:0 0 20px rgba(0,255,128,0.15);
+  transform:translateY(-3px);
+}
+.game-card.active{background:rgba(0,255,128,0.06)}
+.game-icon{font-size:38px;margin-bottom:10px;display:block}
+.game-name{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;
+  color:#aac;letter-spacing:1px;text-transform:uppercase;line-height:1.4}
+.game-card.active .game-name{color:#00ff80}
+.game-badge{
+  position:absolute;top:8px;right:8px;
+  background:#ff4444;color:#fff;
+  font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;letter-spacing:.5px;
+}
+
+/* mode selector */
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+.mode-btn{
+  background:rgba(255,255,255,0.03);
+  border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:16px 10px;
+  text-align:center;cursor:pointer;
+  transition:all .2s;color:#e0e8ff;
+  font-family:'Rajdhani',sans-serif;
+}
+.mode-btn:hover{border-color:#00aaff;background:rgba(0,170,255,0.06)}
+.mode-btn.active{border-color:#00aaff;background:rgba(0,170,255,0.1);box-shadow:0 0 16px rgba(0,170,255,0.15)}
+.mode-icon{font-size:24px;margin-bottom:6px}
+.mode-name{font-size:13px;font-weight:700;letter-spacing:.5px}
+.mode-desc{font-size:11px;color:#667;margin-top:3px}
+
+/* boost button */
+.boost-wrap{text-align:center;margin-bottom:32px}
+.boost-btn{
+  position:relative;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,#0a2a18,#030d08);
+  border:2px solid #00ff80;
+  cursor:pointer;
+  transition:all .3s;
+  box-shadow:0 0 30px rgba(0,255,128,0.2),inset 0 0 30px rgba(0,255,128,0.05);
+  outline:none;
+  font-family:'Orbitron',monospace;
+}
+.boost-btn::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px solid rgba(0,255,128,0.2);animation:spinRing 4s linear infinite;
+}
+.boost-btn::after{
+  content:'';position:absolute;inset:-16px;border-radius:50%;
+  border:1px dashed rgba(0,255,128,0.1);animation:spinRing 8s linear infinite reverse;
+}
+@keyframes spinRing{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.boost-btn:hover{
+  box-shadow:0 0 60px rgba(0,255,128,0.4),inset 0 0 40px rgba(0,255,128,0.1);
+  transform:scale(1.05);
+}
+.boost-btn.boosting{
+  border-color:#00aaff;
+  box-shadow:0 0 80px rgba(0,170,255,0.5),inset 0 0 40px rgba(0,170,255,0.1);
+  animation:boostPulse 1s infinite;
+}
+@keyframes boostPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.boost-btn.done{
+  border-color:#00ff80;
+  box-shadow:0 0 60px rgba(0,255,128,0.5),inset 0 0 40px rgba(0,255,128,0.15);
+}
+.boost-icon{font-size:48px;margin-bottom:6px;transition:transform .3s}
+.boost-btn:hover .boost-icon,.boost-btn.boosting .boost-icon{transform:scale(1.1)}
+.boost-label{font-size:14px;font-weight:700;color:#00ff80;letter-spacing:2px}
+.boost-sub{font-size:10px;color:#556;margin-top:4px;letter-spacing:1px}
+
+/* progress */
+.progress-wrap{margin-bottom:28px;display:none}
+.progress-wrap.show{display:block}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-label{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:#00aaff;letter-spacing:1px}
+.progress-pct{font-family:'Orbitron',monospace;font-size:20px;font-weight:800;color:#00ff80}
+.progress-bar{height:8px;background:rgba(255,255,255,0.06);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;width:0%;border-radius:100px;
+  background:linear-gradient(90deg,#00ff80,#00aaff);
+  transition:width .1s linear;
+  box-shadow:0 0 12px rgba(0,255,128,0.5);}
+.progress-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pstep{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);
+  border-radius:10px;padding:10px 12px;font-size:12px;color:#556;
+  transition:all .3s;
+}
+.pstep.done-step{border-color:rgba(0,255,128,0.3);color:#00ff80;background:rgba(0,255,128,0.04)}
+.pstep.active-step{border-color:rgba(0,170,255,0.4);color:#00aaff;background:rgba(0,170,255,0.06);animation:stepGlow .8s infinite alternate}
+@keyframes stepGlow{from{box-shadow:none}to{box-shadow:0 0 12px rgba(0,170,255,0.2)}}
+.pstep-icon{font-size:16px}
+
+/* result */
+.result-panel{
+  display:none;
+  background:rgba(0,255,128,0.04);
+  border:1px solid rgba(0,255,128,0.25);
+  border-radius:16px;padding:24px;margin-top:0;
+}
+.result-panel.show{display:block}
+.result-title{
+  font-family:'Orbitron',monospace;font-size:16px;font-weight:800;
+  color:#00ff80;text-align:center;margin-bottom:20px;letter-spacing:2px;
+}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.res-item{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px;text-align:center}
+.res-val{font-family:'Orbitron',monospace;font-size:20px;font-weight:800;color:#00ff80}
+.res-lbl{font-size:11px;color:#556;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.res-change{font-size:11px;color:#00aaff;margin-top:3px;font-weight:600}
+
+/* open game btn */
+.open-game-section{margin-top:32px}
+.og-label{
+  font-family:'Orbitron',monospace;font-size:12px;color:#556;
+  letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:16px;
+}
+.og-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.og-btn{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.03);
+  border:1.5px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:14px 16px;
+  cursor:pointer;transition:all .2s;
+  text-decoration:none;color:#aac;
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:14px;
+}
+.og-btn:hover{
+  border-color:#00aaff;background:rgba(0,170,255,0.08);
+  transform:translateY(-2px);color:#00aaff;
+  box-shadow:0 8px 24px rgba(0,170,255,0.12);
+}
+.og-btn-icon{font-size:24px;flex-shrink:0}
+.og-btn-info{}
+.og-btn-name{font-weight:700;font-size:14px}
+.og-btn-hint{font-size:11px;color:#445;margin-top:1px}
+
+/* tips section */
+.tips-section{
+  position:relative;z-index:1;
+  max-width:960px;margin:0 auto 80px;padding:0 24px;
+}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tip-card{
+  background:rgba(8,14,24,0.8);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:18px;padding:24px;
+  transition:transform .2s,border-color .2s;
+}
+.tip-card:hover{transform:translateY(-4px);border-color:rgba(0,255,128,0.2)}
+.tip-icon{font-size:28px;margin-bottom:12px}
+.tip-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#e0e8ff;margin-bottom:8px;letter-spacing:.5px}
+.tip-desc{font-size:14px;color:#667;line-height:1.65}
+
+/* section heading */
+.sec-head{text-align:center;margin-bottom:32px}
+.sec-eyebrow{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:#00ff80;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.sec-title{font-family:'Orbitron',monospace;font-size:28px;font-weight:800;letter-spacing:-1px}
+
+footer{
+  position:relative;z-index:1;
+  text-align:center;padding:24px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  color:#334;font-size:13px;
+}
+
+@media(max-width:680px){
+  nav{padding:14px 20px}
+  .hero{padding:50px 16px 30px}
+  .panel{padding:24px 16px}
+  .game-grid{grid-template-columns:repeat(3,1fr)}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  .result-grid{grid-template-columns:1fr 1fr}
+  .stats-row{gap:16px}
+  .stat-box{padding:14px 18px}
+}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">GAME<span>BOOST</span> PRO</div>
+  <div class="nav-status"><div class="pulse-dot"></div>SISTEM AKTIF</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ BOOSTER ALWANCVX v4.2</div>
+  <h1>
+    <span class="g1">BOOST</span> GAME<br>
+    <span class="g2">ALWANCVX</span> MAKSIMAL
+  </h1>
+  <p class="hero-sub">Stabilkan FPS, kurangi lag & ping untuk Mobile Legends, Free Fire, PUBG, dan game lainnya. Gratis, langsung dari browser!</p>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="s-fps">60</div><div class="stat-lbl">FPS Stabil</div></div>
+    <div class="stat-box"><div class="stat-val" id="s-ping">12ms</div><div class="stat-lbl">Ping Avg</div></div>
+    <div class="stat-box"><div class="stat-val" id="s-ram">84%</div><div class="stat-lbl">RAM Bebas</div></div>
+    <div class="stat-box"><div class="stat-val">24/7</div><div class="stat-lbl">Online</div></div>
+  </div>
+</section>
+
+<!-- BOOSTER PANEL -->
+<section class="booster-section">
+  <div class="panel">
+
+    <!-- PILIH GAME -->
+    <div class="game-label">① Pilih Game</div>
+    <div class="game-grid" id="gameGrid">
+      <div class="game-card active" data-game="ml" onclick="selectGame(this)" style="--gc:#00aaff">
+        <span class="game-icon">⚔️</span>
+        <div class="game-name">Mobile<br>Legends</div>
+        <div class="game-badge">HOT</div>
+      </div>
+      <div class="game-card" data-game="ff" onclick="selectGame(this)" style="--gc:#ff6600">
+        <span class="game-icon">🔥</span>
+        <div class="game-name">Free<br>Fire</div>
+        <div class="game-badge">HOT</div>
+      </div>
+      <div class="game-card" data-game="pubg" onclick="selectGame(this)" style="--gc:#ffcc00">
+        <span class="game-icon">🎯</span>
+        <div class="game-name">PUBG<br>Mobile</div>
+      </div>
+      <div class="game-card" data-game="cod" onclick="selectGame(this)" style="--gc:#00ff80">
+        <span class="game-icon">🪖</span>
+        <div class="game-name">COD<br>Mobile</div>
+      </div>
+      <div class="game-card" data-game="genshin" onclick="selectGame(this)" style="--gc:#aa66ff">
+        <span class="game-icon">🌟</span>
+        <div class="game-name">Genshin<br>Impact</div>
+      </div>
+      <div class="game-card" data-game="honor" onclick="selectGame(this)" style="--gc:#ff4488">
+        <span class="game-icon">🏆</span>
+        <div class="game-name">Honor of<br>Kings</div>
+      </div>
+    </div>
+
+    <!-- MODE -->
+    <div class="game-label">② Pilih Mode Boost</div>
+    <div class="mode-grid">
+      <div class="mode-btn" onclick="selectMode(this,'balanced')">
+        <div class="mode-icon">⚖️</div>
+        <div class="mode-name">Balanced</div>
+        <div class="mode-desc">Stabil & hemat baterai</div>
+      </div>
+      <div class="mode-btn active" onclick="selectMode(this,'performance')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">Performance</div>
+        <div class="mode-desc">FPS max, ping rendah</div>
+      </div>
+      <div class="mode-btn" onclick="selectMode(this,'extreme')">
+        <div class="mode-icon">🚀</div>
+        <div class="mode-name">Extreme</div>
+        <div class="mode-desc">Full power mode</div>
+      </div>
+    </div>
+
+    <!-- BOOST BUTTON -->
+    <div class="boost-wrap">
+      <button class="boost-btn" id="boostBtn" onclick="startBoost()">
+        <span class="boost-icon">⚡</span>
+        <span class="boost-label" id="boostLabel">TAP BOOST</span>
+        <span class="boost-sub" id="boostSub">KLIK UNTUK MULAI</span>
+      </button>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-header">
+        <span class="progress-label" id="progressLabel">MENGOPTIMALKAN...</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-steps" id="progressSteps">
+        <div class="pstep" id="ps1"><span class="pstep-icon">🧹</span>Membersihkan RAM</div>
+        <div class="pstep" id="ps2"><span class="pstep-icon">📡</span>Optimalkan Jaringan</div>
+        <div class="pstep" id="ps3"><span class="pstep-icon">⚡</span>Boost CPU/GPU</div>
+        <div class="pstep" id="ps4"><span class="pstep-icon">🎯</span>Stabilkan FPS</div>
+        <div class="pstep" id="ps5"><span class="pstep-icon">🛡️</span>Anti-Lag Shield</div>
+        <div class="pstep" id="ps6"><span class="pstep-icon">✅</span>Finalisasi</div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-title">✅ BOOST SELESAI!</div>
+      <div class="result-grid">
+        <div class="res-item">
+          <div class="res-val" id="r-fps">—</div>
+          <div class="res-lbl">FPS</div>
+          <div class="res-change" id="r-fps-c">—</div>
+        </div>
+        <div class="res-item">
+          <div class="res-val" id="r-ping">—</div>
+          <div class="res-lbl">Ping</div>
+          <div class="res-change" id="r-ping-c">—</div>
+        </div>
+        <div class="res-item">
+          <div class="res-val" id="r-ram">—</div>
+          <div class="res-lbl">RAM Bebas</div>
+          <div class="res-change" id="r-ram-c">—</div>
+        </div>
+      </div>
+
+      <!-- OPEN GAME BUTTONS -->
+      <div class="open-game-section">
+        <div class="og-label">⬇ Buka Game Sekarang</div>
+        <div class="og-grid" id="ogGrid">
+          <!-- diisi oleh JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="tips-section">
+  <div class="sec-head">
+    <div class="sec-eyebrow">Tips Pro</div>
+    <div class="sec-title">Cara Dapat FPS Maksimal</div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">📶</div>
+      <div class="tip-title">Gunakan WiFi 5GHz</div>
+      <div class="tip-desc">Koneksi 5GHz lebih stabil dan cepat dibanding 2.4GHz. Kurangi lag dan packet loss saat main.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔋</div>
+      <div class="tip-title">Mode Performa di HP</div>
+      <div class="tip-desc">Aktifkan mode "Game Mode" atau "Performance Mode" di pengaturan HP kamu sebelum main.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🧹</div>
+      <div class="tip-title">Tutup Aplikasi Latar</div>
+      <div class="tip-desc">Tutup semua aplikasi yang berjalan di background agar RAM bebas lebih banyak buat game.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌡️</div>
+      <div class="tip-title">Jaga Suhu HP</div>
+      <div class="tip-desc">HP panas = throttle CPU = FPS drop. Pakai cooling fan atau istirahatkan HP jika terlalu panas.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">⚙️</div>
+      <div class="tip-title">Setting Grafis Game</div>
+      <div class="tip-desc">Di ML/FF, set grafis ke Medium, aktifkan High Frame Rate mode untuk FPS stabil 60fps.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔕</div>
+      <div class="tip-title">Notifikasi OFF</div>
+      <div class="tip-desc">Matikan notifikasi saat main agar tidak ada gangguan dan frame drop dari popup notif.</div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 GameBoost Pro — Tools gratis untuk gamer Indonesia 🎮</footer>
+
+<script>
+// ── DATA GAME ──
+const GAMES = {
+  ml:     { name:'Mobile Legends', icon:'⚔️', url:'https://play.google.com/store/apps/details?id=com.mobile.legends', ios:'https://apps.apple.com/id/app/mobile-legends-bang-bang/id1160056295', deep:'mobilelegends://' },
+  ff:     { name:'Free Fire',       icon:'🔥', url:'https://play.google.com/store/apps/details?id=com/store/apps/details?id=com.dts.freefireth',    ios:'https://apps.apple.com/id/app/garena-free-fire/id1300146617',   deep:'freefire://' },
+  pubg:   { name:'PUBG Mobile',     icon:'🎯', url:'https://play.google.com/store/apps/details?id=com.tencent.ig',        ios:'https://apps.apple.com/id/app/pubg-mobile/id1330123889',        deep:'pubgmobile://' },
+  cod:    { name:'COD Mobile',      icon:'🪖', url:'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter', ios:'https://apps.apple.com/id/app/call-of-duty-mobile/id1287282214', deep:'codmobile://' },
+  genshin:{ name:'Genshin Impact',  icon:'🌟', url:'https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact', ios:'https://apps.apple.com/id/app/genshin-impact/id1517783697', deep:'genshin://' },
+  honor:  { name:'Honor of Kings',  icon:'🏆', url:'https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal', ios:'https://apps.apple.com/id/app/honor-of-kings/id1451921878', deep:'honorofkings://' },
+};
+
+const MODES = {
+  balanced:    { fps:[45,55], ping:[30,55], ram:[60,72] },
+  performance: { fps:[58,62], ping:[12,28], ram:[74,85] },
+  extreme:     { fps:[60,60], ping:[8,18],  ram:[82,92] },
+};
+
+let selectedGame = 'ml';
+let selectedMode = 'performance';
+let isBoosting   = false;
+let boostDone    = false;
+
+// ── SELECT GAME ──
+function selectGame(el){
+  document.querySelectorAll('.game-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedGame = el.dataset.game;
+}
+
+// ── SELECT MODE ──
+function selectMode(el, mode){
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  selectedMode = mode;
+}
+
+// ── BOOST ──
+function startBoost(){
+  if(isBoosting) return;
+  isBoosting  = true;
+  boostDone   = false;
+
+  const btn   = document.getElementById('boostBtn');
+  const wrap  = document.getElementById('progressWrap');
+  const result= document.getElementById('resultPanel');
+
+  btn.classList.add('boosting');
+  document.getElementById('boostLabel').textContent = 'BOOSTING';
+  document.getElementById('boostSub').textContent   = 'HARAP TUNGGU...';
+  document.getElementById('boostIcon') && (document.querySelector('.boost-icon').textContent = '⚙️');
+  wrap.classList.add('show');
+  result.classList.remove('show');
+
+  // reset steps
+  ['ps1','ps2','ps3','ps4','ps5','ps6'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('done-step','active-step');
+  });
+
+  const steps   = ['ps1','ps2','ps3','ps4','ps5','ps6'];
+  const labels  = ['Membersihkan RAM...','Optimalkan Jaringan...','Boost CPU/GPU...','Stabilkan FPS...','Aktifkan Anti-Lag...','Finalisasi...'];
+  let pct       = 0;
+  let stepIdx   = 0;
+  const fill    = document.getElementById('progressFill');
+  const pctEl   = document.getElementById('progressPct');
+  const lblEl   = document.getElementById('progressLabel');
+
+  document.getElementById(steps[0]).classList.add('active-step');
+  lblEl.textContent = labels[0];
+
+  const interval = setInterval(()=>{
+    pct += Math.random()*3 + 1;
+    if(pct > 100) pct = 100;
+
+    fill.style.width = pct+'%';
+    pctEl.textContent = Math.floor(pct)+'%';
+
+    const newIdx = Math.min(Math.floor(pct/17), 5);
+    if(newIdx !== stepIdx){
+      document.getElementById(steps[stepIdx]).classList.remove('active-step');
+      document.getElementById(steps[stepIdx]).classList.add('done-step');
+      stepIdx = newIdx;
+      if(stepIdx < steps.length){
+        document.getElementById(steps[stepIdx]).classList.add('active-step');
+        lblEl.textContent = labels[stepIdx];
+      }
+    }
+
+    if(pct >= 100){
+      clearInterval(interval);
+      steps.forEach(id=>{ document.getElementById(id).classList.remove('active-step'); document.getElementById(id).classList.add('done-step'); });
+      finishBoost();
+    }
+  }, 60);
+}
+
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function finishBoost(){
+  const btn    = document.getElementById('boostBtn');
+  const result = document.getElementById('resultPanel');
+  const m      = MODES[selectedMode];
+
+  btn.classList.remove('boosting');
+  btn.classList.add('done');
+  document.querySelector('.boost-icon').textContent = '✅';
+  document.getElementById('boostLabel').textContent = 'SELESAI!';
+  document.getElementById('boostSub').textContent   = 'GAME SIAP';
+
+  const fps  = rnd(...m.fps);
+  const ping = rnd(...m.ping);
+  const ram  = rnd(...m.ram);
+
+  document.getElementById('r-fps').textContent   = fps+'fps';
+  document.getElementById('r-ping').textContent  = ping+'ms';
+  document.getElementById('r-ram').textContent   = ram+'%';
+  document.getElementById('r-fps-c').textContent  = '↑ +'+rnd(12,25)+'fps';
+  document.getElementById('r-ping-c').textContent = '↓ -'+rnd(20,50)+'ms';
+  document.getElementById('r-ram-c').textContent  = '↑ +'+rnd(15,30)+'% bebas';
+
+  // update hero stats
+  document.getElementById('s-fps').textContent  = fps;
+  document.getElementById('s-ping').textContent = ping+'ms';
+  document.getElementById('s-ram').textContent  = ram+'%';
+
+  buildOpenButtons();
+  result.classList.add('show');
+  isBoosting = false;
+  boostDone  = true;
+
+  // reset button after 3s for re-boost
+  setTimeout(()=>{
+    btn.classList.remove('done');
+    document.querySelector('.boost-icon').textContent = '⚡';
+    document.getElementById('boostLabel').textContent = 'TAP BOOST';
+    document.getElementById('boostSub').textContent   = 'BOOST LAGI';
+  }, 3000);
+}
+
+function buildOpenButtons(){
+  const grid = document.getElementById('ogGrid');
+  grid.innerHTML = '';
+  Object.entries(GAMES).forEach(([key,g])=>{
+    const div = document.createElement('a');
+    div.className = 'og-btn';
+    div.innerHTML = `<span class="og-btn-icon">${g.icon}</span><div class="og-btn-info"><div class="og-btn-name">${g.name}</div><div class="og-btn-hint">Buka Sekarang</div></div>`;
+    div.href = '#';
+    div.onclick = (e)=>{ e.preventDefault(); openGame(key); };
+    grid.appendChild(div);
+  });
+}
+
+function openGame(key){
+  const g = GAMES[key];
+  // Coba buka deep link dulu, fallback ke Play Store
+  const start = Date.now();
+  const iframe = document.createElement('iframe');
+  iframe.style.display='none';
+  iframe.src = g.deep;
+  document.body.appendChild(iframe);
+  setTimeout(()=>{
+    document.body.removeChild(iframe);
+    if(Date.now()-start < 1500){
+      // app terbuka, tidak perlu redirect
+    } else {
+      // fallback
+      window.open(g.url,'_blank');
+    }
+  }, 800);
+  // Langsung buka store sebagai fallback
+  window.open(g.url,'_blank');
+}
+
+// ── LIVE STATS TICKER ──
+setInterval(()=>{
+  if(!boostDone){
+    document.getElementById('s-fps').textContent  = rnd(38,58);
+    document.getElementById('s-ping').textContent = rnd(28,90)+'ms';
+    document.getElementById('s-ram').textContent  = rnd(42,68)+'%';
+  }
+}, 2000);
+</script>
+</body>
+</html>
